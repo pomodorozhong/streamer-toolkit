@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Add / Remove Modules{% endblock %}
+{% block head %}
+<style>
+  .manage-grid { display: grid; gap: 24px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .tab.active {
+    border-color: var(--accent);
+    background: rgba(108, 140, 255, 0.12);
+  }
+  .source-panel { display: none; }
+  .source-panel.active { display: block; }
+  .manage-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+  #manage-status { min-height: 1.2em; margin-top: 12px; }
+  .source-badge {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .actions-cell { display: flex; gap: 8px; align-items: center; }
+  .button.danger {
+    background: transparent;
+    border: 1px solid var(--bad);
+    color: var(--bad);
+    margin-top: 0;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Add / Remove Modules</h1>
+<p class="muted">Install external module packages with <code>uv</code>. Built-in workspace modules cannot be removed.</p>
+
+<div class="manage-grid">
+  <section class="panel">
+    <h2>Install module</h2>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="github">GitHub</button>
+      <button type="button" class="tab" data-tab="pypi">PyPI</button>
+    </div>
+
+    <div class="source-panel active" data-panel="github">
+      <p class="hint">Examples: <code>owner/repo</code>, <code>https://github.com/owner/repo</code></p>
+      <form id="install-github-form" class="manage-form">
+        <label>GitHub repository
+          <input name="repo" placeholder="owner/streamer-toolkit-sub-example" required>
+        </label>
+        <label>Git ref (optional)
+          <input name="ref" placeholder="main">
+        </label>
+        <button type="submit" class="button">Install from GitHub</button>
+      </form>
+    </div>
+
+    <div class="source-panel" data-panel="pypi">
+      <p class="hint">Package name must follow <code>streamer-toolkit-*</code> (prefix added automatically if omitted).</p>
+      <form id="install-pypi-form" class="manage-form">
+        <label>Package name
+          <input name="package" placeholder="streamer-toolkit-sub-example" required>
+        </label>
+        <button type="submit" class="button">Install from PyPI</button>
+      </form>
+    </div>
+
+    <p id="manage-status" class="muted"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Installed module packages</h2>
+    <table class="table" id="packages-table">
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Source</th>
+          <th>Modules</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pkg in packages %}
+        <tr data-package="{{ pkg.name }}">
+          <td><code>{{ pkg.name }}</code></td>
+          <td>
+            <span class="source-badge">{{ pkg.source }}</span>
+            {% if pkg.git_url %}
+            <div class="muted" style="font-size:0.8rem;margin-top:4px">{{ pkg.git_url }}{% if pkg.git_ref %}@{{ pkg.git_ref }}{% endif %}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if pkg.module_ids %}
+              {% for module_id in pkg.module_ids %}<code>{{ module_id }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+            {% else %}
+              <span class="muted">(no entry points)</span>
+            {% endif %}
+          </td>
+          <td class="actions-cell">
+            {% if pkg.removable %}
+            <button type="button" class="button danger remove-btn" data-package="{{ pkg.name }}">Remove</button>
+            {% else %}
+            <span class="muted">built-in</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const statusEl = document.getElementById("manage-status");
+
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".source-panel").forEach((el) => el.classList.remove("active"));
+      tab.classList.add("active");
+      document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add("active");
+    });
+  });
+
+  function showStatus(message, isError = false) {
+    statusEl.textContent = message;
+    statusEl.style.color = isError ? "var(--bad)" : "var(--muted)";
+  }
+
+  async function reloadPageSoon(message) {
+    showStatus(message);
+    setTimeout(() => window.location.reload(), 1200);
+  }
+
+  function formatError(data) {
+    if (!data || !data.detail) return "Install failed.";
+    if (typeof data.detail === "string") return data.detail;
+    if (Array.isArray(data.detail)) {
+      return data.detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
+    }
+    return JSON.stringify(data.detail);
+  }
+
+  document.getElementById("install-github-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    showStatus("Installing from GitHub...");
+    const payload = {
+      source: "github",
+      repo: form.repo.value.trim(),
+    };
+    const ref = form.ref.value.trim();
+    if (ref) payload.ref = ref;
+    const response = await fetch("/api/packages/install", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showStatus(formatError(data), true);
+      return;
+    }
+    reloadPageSoon(data.message || "Installed. Reloading...");
+  });
+
+  document.getElementById("install-pypi-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    showStatus("Installing from PyPI...");
+    const response = await fetch("/api/packages/install", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: "pypi",
+        package: form.package.value.trim(),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showStatus(formatError(data), true);
+      return;
+    }
+    reloadPageSoon(data.message || "Installed. Reloading...");
+  });
+
+  document.querySelectorAll(".remove-btn").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const packageName = button.dataset.package;
+      if (!confirm(`Remove ${packageName}? This runs uv remove and deletes its modules.yaml entries.`)) {
+        return;
+      }
+      showStatus(`Removing ${packageName}...`);
+      const response = await fetch(`/api/packages/${encodeURIComponent(packageName)}`, {
+        method: "DELETE",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showStatus(data.detail || "Remove failed.", true);
+        return;
+      }
+      reloadPageSoon(data.message || "Removed. Reloading...");
+    });
+  });
+</script>
+{% endblock %}

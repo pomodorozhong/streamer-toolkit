@@ -1,0 +1,19 @@
+[project]
+name = "streamer-toolkit-pub-twitch-chat"
+version = "0.1.0"
+description = "Twitch IRC chat publisher for streamer-toolkit"
+requires-python = ">=3.11"
+dependencies = [
+    "streamer-toolkit-core",
+    "websockets>=14.0",
+]
+
+[project.entry-points."streamer_toolkit.publishers"]
+pub_twitch_chat = "st_twitch_chat.publisher"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/st_twitch_chat"]

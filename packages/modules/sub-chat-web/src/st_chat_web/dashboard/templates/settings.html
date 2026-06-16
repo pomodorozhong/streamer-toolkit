@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Live Chat Web — Settings{% endblock %}
+{% block head %}
+<style>
+  .chat-web-panel {
+    margin-top: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .chat-web-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .chat-web-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+  .chat-web-preview {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #121722;
+  }
+  .chat-web-preview h2 { margin: 0 0 8px; font-size: 1rem; }
+  .chat-web-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .chat-web-swatch {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  #chat-web-status { margin-top: 12px; min-height: 1.2em; }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Live Chat Web</h1>
+<p class="muted">Bind address, history buffer, and accent color with live preview.</p>
+
+<form id="settings-form" class="chat-web-panel">
+  <div class="chat-web-grid">
+    <label>Host
+      <input name="host" value="{{ cfg.host }}" required>
+    </label>
+    <label>Port
+      <input name="port" type="number" min="1" max="65535" value="{{ cfg.port }}" required>
+    </label>
+    <label>Max history
+      <input name="max_history" type="number" min="50" max="5000" value="{{ cfg.max_history }}" required>
+    </label>
+    <label>Accent color
+      <input name="accent_color" type="text" value="{{ cfg.accent_color }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+    </label>
+  </div>
+
+  <div class="chat-web-preview">
+    <h2 id="preview-title">Live Chat</h2>
+    <div class="chat-web-swatch" id="preview-swatch"></div>
+    <p class="muted" style="margin: 8px 0 0">Viewer: <a id="viewer-link" href="{{ viewer_url }}" target="_blank">{{ viewer_url }}</a></p>
+  </div>
+
+  <div class="chat-web-actions">
+    <button type="submit" class="button">Save settings</button>
+    <a class="button secondary" id="open-viewer" href="{{ viewer_url }}" target="_blank">Open viewer</a>
+  </div>
+  <p id="chat-web-status" class="muted"></p>
+  <p class="muted" style="font-size: 0.85rem">Restart <code>sub_chat_web</code> after changing bind/port.</p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const MODULE_ID = "{{ module_id }}";
+  const form = document.getElementById("settings-form");
+  const status = document.getElementById("chat-web-status");
+  const swatch = document.getElementById("preview-swatch");
+  const previewTitle = document.getElementById("preview-title");
+  const viewerLink = document.getElementById("viewer-link");
+  const openViewer = document.getElementById("open-viewer");
+
+  function updatePreview() {
+    const color = form.accent_color.value || "#9147ff";
+    swatch.style.background = `linear-gradient(135deg, ${color}, #18181b)`;
+    previewTitle.style.color = color;
+    const url = `http://${form.host.value}:${form.port.value}/`;
+    viewerLink.href = url;
+    viewerLink.textContent = url;
+    openViewer.href = url;
+  }
+
+  form.addEventListener("input", updatePreview);
+  updatePreview();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "Saving...";
+    const payload = {
+      host: form.host.value,
+      port: Number(form.port.value),
+      max_history: Number(form.max_history.value),
+      accent_color: form.accent_color.value,
+    };
+    const response = await fetch(`/api/m/${MODULE_ID}/save`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      status.textContent = "Save failed: " + await response.text();
+      return;
+    }
+    const data = await response.json();
+    status.textContent = data.restart_required
+      ? "Saved. Restart the sub_chat_web process to apply bind/port changes."
+      : "Saved.";
+  });
+</script>
+{% endblock %}

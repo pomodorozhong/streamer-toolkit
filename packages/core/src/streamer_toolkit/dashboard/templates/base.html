@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Streamer Toolkit{% endblock %}</title>
+  <link rel="stylesheet" href="/admin/static/shell.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Streamer Toolkit</div>
+      <nav>
+        <a href="/admin" class="{% if active == 'home' %}active{% endif %}">Home</a>
+        <a href="/admin/modules" class="{% if active == 'modules' %}active{% endif %}">Modules</a>
+        <a href="/admin/modules/manage" class="{% if active == 'manage' %}active{% endif %}">Add / Remove</a>
+        {% for item in nav_items %}
+        <a href="{{ item.path }}" class="{% if item.module_id and active == 'module-' ~ item.module_id %}active{% endif %}">
+          {{ item.label }}
+        </a>
+        {% endfor %}
+      </nav>
+      <footer class="sidebar-footer">
+        <small>manifest: {{ manifest_path }}</small>
+      </footer>
+    </aside>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

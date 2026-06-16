@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Modules — Streamer Toolkit{% endblock %}
+{% block content %}
+<h1>Modules</h1>
+<p class="muted"><a href="/admin/modules/manage">Add or remove module packages</a></p>
+<table class="table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Title</th>
+      <th>Kind</th>
+      <th>Status</th>
+      <th>Config UI</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for module in modules %}
+    <tr>
+      <td><code>{{ module.id }}</code></td>
+      <td>{{ module.title }}</td>
+      <td>{{ module.kind }}</td>
+      <td>
+        <span class="badge {% if module.enabled %}on{% else %}off{% endif %}">
+          {{ "enabled" if module.enabled else "disabled" }}
+        </span>
+      </td>
+      <td>{{ "custom" if module.custom_ui else "generic" }}</td>
+      <td><a href="{{ module.settings_path }}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

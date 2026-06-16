@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Streamer Toolkit{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Admin shell for installed modules. Custom modules mount their own config UI under <code>/admin/m/&lt;id&gt;/</code>.</p>
+
+<section class="card-grid">
+  {% for module in modules %}
+  <article class="card">
+    <header>
+      <h2>{{ module.title }}</h2>
+      <span class="badge {% if module.enabled %}on{% else %}off{% endif %}">
+        {{ "enabled" if module.enabled else "disabled" }}
+      </span>
+    </header>
+    <p>{{ module.description }}</p>
+    <p class="muted">
+      {% if module.custom_ui %}Custom config UI{% else %}Generic settings form{% endif %}
+    </p>
+    <a class="button" href="{{ module.settings_path }}">Configure</a>
+  </article>
+  {% else %}
+  <p>No dashboard modules discovered. Install a module package with a <code>streamer_toolkit.dashboard</code> entry point.</p>
+  {% endfor %}
+</section>
+{% endblock %}

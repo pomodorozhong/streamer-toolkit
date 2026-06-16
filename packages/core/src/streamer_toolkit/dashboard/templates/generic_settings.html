@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ module_title }} — Settings{% endblock %}
+{% block content %}
+<h1>{{ module_title }}</h1>
+<p class="muted">Generic settings form (modules with complex config ship a custom UI instead).</p>
+
+<form id="settings-form" class="form">
+  <label>
+    Raw config (JSON)
+    <textarea name="config" rows="12">{{ config_json }}</textarea>
+  </label>
+  <button type="submit" class="button">Save</button>
+  <p id="status" class="muted"></p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const form = document.getElementById("settings-form");
+  const status = document.getElementById("status");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "Saving...";
+    try {
+      const config = JSON.parse(form.config.value);
+      const response = await fetch("/api/config/{{ module_id }}", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config }),
+      });
+      if (!response.ok) throw new Error(await response.text());
+      status.textContent = "Saved.";
+    } catch (error) {
+      status.textContent = "Error: " + error.message;
+    }
+  });
+</script>
+{% endblock %}
