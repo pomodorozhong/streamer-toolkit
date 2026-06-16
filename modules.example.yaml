@@ -19,4 +19,11 @@ modules:
       port: 8080
       max_history: 500
       accent_color: "#9147ff"
+      page_title: "Live Chat"
+      empty_state_text: "Waiting for messages..."
+      panel_color: "#18181b"
+      username_color: "#bf94ff"
+      background_color: "#0e0e10"
+      font_scale: 1.0
+      show_timestamps: true
 

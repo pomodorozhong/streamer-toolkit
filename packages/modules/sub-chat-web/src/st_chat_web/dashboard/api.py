@@ -16,6 +16,13 @@ class SaveSettingsRequest(BaseModel):
     port: int = Field(ge=1, le=65535)
     max_history: int = Field(ge=50, le=5000)
     accent_color: str = Field(default="#9147ff")
+    page_title: str = Field(default="Live Chat", min_length=1, max_length=80)
+    empty_state_text: str = Field(default="Waiting for messages...", min_length=1, max_length=160)
+    panel_color: str = Field(default="#18181b")
+    username_color: str = Field(default="#bf94ff")
+    background_color: str = Field(default="#0e0e10")
+    font_scale: float = Field(default=1.0, ge=0.85, le=1.4)
+    show_timestamps: bool = Field(default=True)
 
 
 @api_router.get("/config")

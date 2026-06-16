@@ -16,7 +16,8 @@ from streamer_toolkit.sdk.config_store import get_config_store
 MODULE_ID = "sub_chat_web"
 
 
-def build_index_html(accent_color: str) -> str:
+def build_index_html(cfg: ChatWebConfig) -> str:
+    show_timestamps = "true" if cfg.show_timestamps else "false"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,13 +27,14 @@ def build_index_html(accent_color: str) -> str:
   <style>
     :root {{
       color-scheme: dark;
-      --bg: #0e0e10;
-      --panel: #18181b;
+      --bg: {cfg.background_color};
+      --panel: {cfg.panel_color};
       --border: #2f2f35;
       --text: #efeff1;
       --muted: #adadb8;
-      --accent: {accent_color};
-      --username: #bf94ff;
+      --accent: {cfg.accent_color};
+      --username: {cfg.username_color};
+      --font-scale: {cfg.font_scale};
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -41,6 +43,7 @@ def build_index_html(accent_color: str) -> str:
       background: radial-gradient(circle at top, #1f1235 0%, var(--bg) 45%);
       color: var(--text);
       font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: calc(16px * var(--font-scale));
     }}
     .shell {{
       max-width: 720px;
@@ -77,11 +80,11 @@ def build_index_html(accent_color: str) -> str:
 <body>
   <div class="shell">
     <header>
-      <h1>Live Chat</h1>
+      <h1>{cfg.page_title}</h1>
       <div id="status" class="status">Connecting...</div>
     </header>
     <div id="chat" class="chat-box">
-      <div class="empty">Waiting for messages...</div>
+      <div class="empty">{cfg.empty_state_text}</div>
     </div>
   </div>
   <script>
@@ -103,8 +106,11 @@ def build_index_html(accent_color: str) -> str:
       if (empty) empty.remove();
       const row = document.createElement("div");
       row.className = "message";
+      const timestamp = {show_timestamps}
+        ? `<span class="timestamp">${{formatTime(message.timestamp)}}</span>`
+        : "";
       row.innerHTML =
-        `<span class="timestamp">${{formatTime(message.timestamp)}}</span>` +
+        timestamp +
         `<span class="username">${{escapeHtml(message.username)}}</span>` +
         `<span class="text">${{escapeHtml(message.message)}}</span>`;
       chatEl.appendChild(row);
@@ -160,8 +166,8 @@ class ChatHub:
                 self._listeners.remove(listener)
 
 
-def make_handler(chat_hub: ChatHub, accent_color: str) -> type[BaseHTTPRequestHandler]:
-    index_html = build_index_html(accent_color)
+def make_handler(chat_hub: ChatHub, cfg: ChatWebConfig) -> type[BaseHTTPRequestHandler]:
+    index_html = build_index_html(cfg)
 
     class ChatWebHandler(BaseHTTPRequestHandler):
         hub: ChatHub = chat_hub
@@ -255,7 +261,7 @@ def main() -> None:
     consumer = threading.Thread(target=_consume_messages, args=(hub,), daemon=True)
     consumer.start()
 
-    handler = make_handler(hub, cfg.accent_color)
+    handler = make_handler(hub, cfg)
     server = ThreadingHTTPServer((cfg.host, cfg.port), handler)
     print(f"Serving live chat at http://{cfg.host}:{cfg.port}/", file=sys.stderr)
 

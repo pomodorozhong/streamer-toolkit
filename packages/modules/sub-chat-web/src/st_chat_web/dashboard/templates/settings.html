@@ -31,7 +31,7 @@
 {% endblock %}
 {% block content %}
 <h1>Live Chat Web</h1>
-<p class="muted">Bind address, history buffer, and accent color with live preview.</p>
+<p class="muted">Tune bind, behavior, and visual style to demonstrate module-level customization.</p>
 
 <form id="settings-form" class="chat-web-panel">
   <div class="chat-web-grid">
@@ -47,11 +47,35 @@
     <label>Accent color
       <input name="accent_color" type="text" value="{{ cfg.accent_color }}" pattern="^#[0-9A-Fa-f]{6}$" required>
     </label>
+    <label>Page title
+      <input name="page_title" type="text" value="{{ cfg.page_title }}" maxlength="80" required>
+    </label>
+    <label>Empty state text
+      <input name="empty_state_text" type="text" value="{{ cfg.empty_state_text }}" maxlength="160" required>
+    </label>
+    <label>Panel color
+      <input name="panel_color" type="text" value="{{ cfg.panel_color }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+    </label>
+    <label>Username color
+      <input name="username_color" type="text" value="{{ cfg.username_color }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+    </label>
+    <label>Background color
+      <input name="background_color" type="text" value="{{ cfg.background_color }}" pattern="^#[0-9A-Fa-f]{6}$" required>
+    </label>
+    <label>Font scale
+      <input name="font_scale" type="number" step="0.05" min="0.85" max="1.4" value="{{ cfg.font_scale }}" required>
+    </label>
+    <label style="justify-content: end; padding-bottom: 6px;">
+      <span>Show timestamps</span>
+      <input name="show_timestamps" type="checkbox" {% if cfg.show_timestamps %}checked{% endif %}>
+    </label>
   </div>
 
   <div class="chat-web-preview">
     <h2 id="preview-title">Live Chat</h2>
     <div class="chat-web-swatch" id="preview-swatch"></div>
+    <p id="preview-empty" class="muted" style="margin: 8px 0 0">Waiting for messages...</p>
+    <p id="preview-meta" class="muted" style="margin: 8px 0 0"></p>
     <p class="muted" style="margin: 8px 0 0">Viewer: <a id="viewer-link" href="{{ viewer_url }}" target="_blank">{{ viewer_url }}</a></p>
   </div>
 
@@ -70,13 +94,25 @@
   const status = document.getElementById("chat-web-status");
   const swatch = document.getElementById("preview-swatch");
   const previewTitle = document.getElementById("preview-title");
+  const previewEmpty = document.getElementById("preview-empty");
+  const previewMeta = document.getElementById("preview-meta");
   const viewerLink = document.getElementById("viewer-link");
   const openViewer = document.getElementById("open-viewer");
 
   function updatePreview() {
     const color = form.accent_color.value || "#9147ff";
-    swatch.style.background = `linear-gradient(135deg, ${color}, #18181b)`;
+    const panelColor = form.panel_color.value || "#18181b";
+    const backgroundColor = form.background_color.value || "#0e0e10";
+    const usernameColor = form.username_color.value || "#bf94ff";
+    const fontScale = Number(form.font_scale.value || "1");
+    const showTimestamps = form.show_timestamps.checked;
+    swatch.style.background = `linear-gradient(135deg, ${color}, ${panelColor})`;
+    swatch.style.borderColor = panelColor;
+    document.querySelector(".chat-web-preview").style.background = backgroundColor;
     previewTitle.style.color = color;
+    previewTitle.textContent = form.page_title.value || "Live Chat";
+    previewEmpty.textContent = form.empty_state_text.value || "Waiting for messages...";
+    previewMeta.textContent = `${showTimestamps ? "Timestamps on" : "Timestamps off"} • Font ${fontScale.toFixed(2)}x • Username ${usernameColor}`;
     const url = `http://${form.host.value}:${form.port.value}/`;
     viewerLink.href = url;
     viewerLink.textContent = url;
@@ -94,6 +130,13 @@
       port: Number(form.port.value),
       max_history: Number(form.max_history.value),
       accent_color: form.accent_color.value,
+      page_title: form.page_title.value,
+      empty_state_text: form.empty_state_text.value,
+      panel_color: form.panel_color.value,
+      username_color: form.username_color.value,
+      background_color: form.background_color.value,
+      font_scale: Number(form.font_scale.value),
+      show_timestamps: form.show_timestamps.checked,
     };
     const response = await fetch(`/api/m/${MODULE_ID}/save`, {
       method: "POST",
