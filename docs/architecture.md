@@ -7,7 +7,8 @@ Streamer Toolkit is a **uv workspace monorepo** with a small core and installabl
 ```
 streamer-toolkit/
 ├── pyproject.toml
-├── modules.yaml
+├── modules.example.yaml   # committed template
+├── modules.yaml           # local copy (gitignored, auto-created on first load)
 ├── packages/
 │   ├── core/
 │   │   └── src/streamer_toolkit/
@@ -15,7 +16,6 @@ streamer-toolkit/
 │       ├── pub-twitch-chat/
 │       ├── sub-chat-logger/
 │       ├── sub-chat-web/
-│       └── tool-demo-wizard/
 ```
 
 ## Module ID prefixes
@@ -24,7 +24,6 @@ streamer-toolkit/
 |--------|------|-------------------|---------|
 | `pub_` | Publisher | `streamer_toolkit.publishers` | `pub_twitch_chat` |
 | `sub_` | Subscriber | `streamer_toolkit.subscribers` | `sub_chat_web` |
-| `tool_` | Tool | `streamer_toolkit.dashboard` | `tool_demo_wizard` |
 
 Notice: the `tool_` refers to modules that are not interacting with RabbitMQ directly.
 

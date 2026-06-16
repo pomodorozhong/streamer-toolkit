@@ -20,13 +20,3 @@ modules:
       max_history: 500
       accent_color: "#9147ff"
 
-  tool_demo_wizard:
-    enabled: true
-    config:
-      alert_name: Night stream alerts
-      keywords:
-        - pog
-        - hype
-      min_message_length: 3
-      notify_sound: true
-      webhook_url: ""

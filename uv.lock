@@ -8,7 +8,6 @@ members = [
     "streamer-toolkit-core",
     "streamer-toolkit-pub-twitch-chat",
     "streamer-toolkit-sub-chat-web",
-    "streamer-toolkit-tool-demo-wizard",
 ]
 
 [[package]]
@@ -672,7 +671,6 @@ dependencies = [
     { name = "streamer-toolkit-pub-twitch-chat" },
     { name = "streamer-toolkit-sub-chat-logger" },
     { name = "streamer-toolkit-sub-chat-web" },
-    { name = "streamer-toolkit-tool-demo-wizard" },
 ]
 
 [package.metadata]
@@ -681,7 +679,6 @@ requires-dist = [
     { name = "streamer-toolkit-pub-twitch-chat", editable = "packages/modules/pub-twitch-chat" },
     { name = "streamer-toolkit-sub-chat-logger", git = "https://github.com/pomodorozhong/streamer-toolkit-sub-chat-logger.git" },
     { name = "streamer-toolkit-sub-chat-web", editable = "packages/modules/sub-chat-web" },
-    { name = "streamer-toolkit-tool-demo-wizard", editable = "packages/modules/tool-demo-wizard" },
 ]
 
 [[package]]
@@ -740,17 +737,6 @@ dependencies = [
 name = "streamer-toolkit-sub-chat-web"
 version = "0.1.0"
 source = { editable = "packages/modules/sub-chat-web" }
-dependencies = [
-    { name = "streamer-toolkit-core" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "streamer-toolkit-core", editable = "packages/core" }]
-
-[[package]]
-name = "streamer-toolkit-tool-demo-wizard"
-version = "0.1.0"
-source = { editable = "packages/modules/tool-demo-wizard" }
 dependencies = [
     { name = "streamer-toolkit-core" },
 ]

@@ -46,7 +46,7 @@ members = [..., "packages/modules/my-module"]
 streamer-toolkit-my-module = { workspace = true }
 ```
 
-4. Add defaults to `modules.yaml` and run `uv sync`.
+4. Add defaults to `modules.example.yaml` and run `uv sync`.
 
 ## Adding / removing modules (dashboard)
 
@@ -188,7 +188,6 @@ def settings_page(request: Request):
 |----------------|-----------|------|
 | `pub-twitch-chat` | `pub_twitch_chat` | publisher |
 | `sub-chat-web` | `sub_chat_web` | subscriber + custom dashboard |
-| `tool-demo-wizard` | `tool_demo_wizard` | tool (dashboard only) |
 
 External example: [streamer-toolkit-sub-chat-logger](https://github.com/YOUR_USER/streamer-toolkit-sub-chat-logger) (`sub_chat_logger`) — install from GitHub via the dashboard.
 

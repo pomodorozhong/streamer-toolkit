@@ -8,7 +8,6 @@ dependencies = [
     "streamer-toolkit-pub-twitch-chat",
     "streamer-toolkit-sub-chat-logger",
     "streamer-toolkit-sub-chat-web",
-    "streamer-toolkit-tool-demo-wizard",
 ]
 
 [tool.uv.workspace]
@@ -16,14 +15,12 @@ members = [
     "packages/core",
     "packages/modules/pub-twitch-chat",
     "packages/modules/sub-chat-web",
-    "packages/modules/tool-demo-wizard",
 ]
 
 [tool.uv.sources]
 streamer-toolkit-core = { workspace = true }
 streamer-toolkit-pub-twitch-chat = { workspace = true }
 streamer-toolkit-sub-chat-web = { workspace = true }
-streamer-toolkit-tool-demo-wizard = { workspace = true }
 streamer-toolkit-sub-chat-logger = { git = "https://github.com/pomodorozhong/streamer-toolkit-sub-chat-logger.git" }
 
 [tool.uv]

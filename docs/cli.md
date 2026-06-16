@@ -26,7 +26,6 @@ uv run streamer-toolkit run --subscribers
 | `pub_twitch_chat` | publisher | Twitch IRC → RabbitMQ |
 | `sub_chat_logger` | subscriber | RabbitMQ → log file |
 | `sub_chat_web` | subscriber | RabbitMQ → live web UI |
-| `tool_demo_wizard` | tool | Example wizard UI (no process) |
 
 ## `dashboard`
 
@@ -40,7 +39,6 @@ uv run streamer-toolkit dashboard --port 9000
 | `/admin` | Module overview |
 | `/admin/modules/manage` | Install / remove module packages (GitHub or PyPI) |
 | `/admin/m/sub_chat_web/` | Custom settings UI |
-| `/admin/m/tool_demo_wizard/` | Example tool wizard |
 | `/api/config/{module_id}` | Shared config API |
 
 ## Configuration

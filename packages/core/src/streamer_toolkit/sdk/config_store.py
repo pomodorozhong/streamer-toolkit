@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 from typing import TypeVar
 
 import yaml
 from pydantic import BaseModel
 
-from streamer_toolkit.sdk.config import Manifest, default_manifest_path
+from streamer_toolkit.sdk.config import Manifest, default_manifest_path, example_manifest_path_for
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -37,7 +38,16 @@ class ConfigStore:
     def path(self) -> Path:
         return self._path
 
+    def _ensure_manifest_file(self) -> None:
+        if self._path.exists():
+            return
+        example = example_manifest_path_for(self._path)
+        if example.exists():
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(example, self._path)
+
     def load(self) -> Manifest:
+        self._ensure_manifest_file()
         if not self._path.exists():
             return Manifest()
         raw = yaml.safe_load(self._path.read_text()) or {}

@@ -58,7 +58,6 @@ uv run streamer-toolkit dashboard
 Open http://127.0.0.1:9000/admin
 
 - **Live Chat Web** — custom settings UI (`/admin/m/sub_chat_web/`)
-- **Alert Wizard** — example tool module (`/admin/m/tool_demo_wizard/`)
 - **Add / Remove** — install modules from GitHub or PyPI (`/admin/modules/manage`)
 - `sub_chat_logger` / `pub_twitch_chat` — generic JSON settings forms
 
@@ -68,7 +67,7 @@ Open http://127.0.0.1:9000/admin
 |--------|------|---------|
 | `pub_` | Publisher | `pub_twitch_chat` |
 | `sub_` | Subscriber | `sub_chat_web` |
-| `tool_` | Tool (no pub/sub process) | `tool_demo_wizard` |
+| `tool_` | Tool (not interfacing RabbitMQ) | none |
 
 ## CLI
 
@@ -90,7 +89,6 @@ streamer-toolkit/
 │   └── modules/
 │       ├── pub-twitch-chat/
 │       ├── sub-chat-web/
-│       └── tool-demo-wizard/
 ```
 
 `sub_chat_logger` lives in a separate repo: [streamer-toolkit-sub-chat-logger](../streamer-toolkit-sub-chat-logger) — install via dashboard or `uv add git+https://github.com/YOU/streamer-toolkit-sub-chat-logger.git`.
